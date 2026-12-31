@@ -7,3 +7,6 @@ input[type=color]{padding:0;width:48px;height:28px}label{display:flex;justify-co
 summary{cursor:pointer;padding:7px 0}.cards{display:grid;grid-template-columns:1fr 1fr;gap:6px}.cards button{padding:4px;font-size:11px}.cards img{width:100%;background:#e9e5de;border-radius:5px}
 dialog{background:#25282b;color:inherit;border:1px solid #4b5055;border-radius:12px;width:min(460px,92vw)}#list div{display:flex;gap:5px;margin:6px 0}#list span{flex:1}
 @media(max-width:800px){aside{width:170px}.cards{grid-template-columns:1fr}}
+#view{position:relative;overflow:hidden}.grip{position:absolute;transform:translate(-50%,-50%);font-size:11px;white-space:nowrap;touch-action:none;cursor:grab}
+.step,.pal{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:6px 0}.step span{flex:1}.step button{width:38px}.pal span{width:100%}.pal button{width:22px;height:22px;padding:0}
+#dash{width:92vw;height:88vh}#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:12px}#list div{display:flex;flex-wrap:wrap}#list img{width:100%;aspect-ratio:8/5;background:#3a3e42;cursor:pointer}#list span{width:100%;flex:none}#list .plus{min-height:170px;font-size:18px}

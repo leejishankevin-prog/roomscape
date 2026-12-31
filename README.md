@@ -9,4 +9,6 @@ GitHub Pages: create a repository, use Add file > Upload files to add these file
 
 Controls: left-drag orbits, right-drag pans, scroll zooms, drag objects to move. R rotates, Delete removes, Ctrl+Z / Ctrl+Y undo and redo, Ctrl+D duplicates, Ctrl+S saves.
 
-Limitations: no corner window; no hanging plant or separate monitor light bar; screens share one tilt and have no separate swivel; objects can overlap; accessories do not snap onto headphone stands or shelves; moving or rotating a desk by number fields does not carry its accessories; simple untextured materials; many lamps will slow a Chromebook; designs are stored only in this browser.
+New: drag handles, Lock all, Walk mode (WASD, drag to look, Esc to exit), screen pictures.
+
+Limitations: rooms are rectangular; fan blades do not spin; furniture can overlap; walk mode needs a keyboard and passes through furniture; designs stay in this browser.
