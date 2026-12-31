@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {TICK,EYE,player,tick} from './physics.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const $=s=>document.querySelector(s), KEY='roomscape', clamp=(v,a,b)=>Math.min(Math.max(v,a),Math.max(a,b));
 const MATS={'Light oak':['#c9a678',.7],'Dark walnut':['#5a3b28',.6],'Natural wood':['#a97c50',.7],'Black wood':['#24211f',.6],'White wood':['#e8e5df',.6],'Matte black metal':['#222426',.6,.5],'White metal':['#e4e5e6',.4,.4],'Brushed aluminium':['#b9bec2',.45,.6],'Chrome':['#e8edf0',.15,.7],'Glass':['#bcd8e0',.1,0,.3],'Fabric':['#8d8a86',1],'Leather':['#6b4432',.45],'Matte paint':['#d8cfc0',.9]};
@@ -100,6 +101,16 @@ add('Furniture','Rolling cart',[.45,.78,.3],'floor',cart,'White metal','White me
 add('Decorations','Guitar on stand',[.38,1.05,.26],'floor',guitar,'Natural wood','Dark walnut');
 add('Wall Decorations','Round LED mirror',[.7,.7,.04],'wall',ledMirror,'Chrome',undefined,{light:'#fff0d2',power:1.5});
 for(const[n,sz,f]of[['Rectangle LED clock',[.24,.1,.06],rectClock],['Round LED clock',[.18,.18,.05],roundClock],['Cube LED clock',[.1,.1,.1],rectClock]])add('Decorations',n,sz,'surface',f,'White wood');
+const riser=(g,w,h,d,a,b)=>{box(g,a,w,.025,d,0,h-.012);for(const x of[-1,1])box(g,b,.03,h-.025,d*.9,x*(w/2-.03),(h-.025)/2);};
+const litMirror=(g,w,h,d,a)=>{box(g,glow('#fff0d2'),w,h,.008,0,h/2,-d/4);box(g,mat('Chrome'),w-.08,h-.08,d,0,h/2);};
+const curtain=(g,w,h,d,a,b,it)=>{box(g,b,w+.08,.025,.025,0,h-.012);const o=it.open??.5,pw=w/2*(1-o*.75);for(const s of[-1,1])for(let i=0;i<7;i++)cyl(g,a,pw/6,h-.03,.05+(i%2)*.04,s*(w/2-(i+.5)*pw/7),(h-.03)/2);};
+const arcLamp=(g,w,h,d,a,b)=>{const c=new THREE.QuadraticBezierCurve3(new THREE.Vector3(-w/2+.15,0,0),new THREE.Vector3(-w/2,h*1.35,0),new THREE.Vector3(w/2-.15,h*.82,0));const t=new THREE.Mesh(new THREE.TubeGeometry(c,24,.018,8),b);t.userData.own=true;t.castShadow=true;g.add(t);cyl(g,b,.3,.04,.3,-w/2+.15,.02);mesh(g,DOME,a,.3,.28,.3,w/2-.15,h*.82-.12);ball(g,glow('#ffd9a0'),.1,.06,.1,w/2-.15,h*.82-.11);g.userData.lamp=[w/2-.15,h*.82-.2,0];};
+const donutLamp=(g,w,h)=>{const m=new THREE.MeshStandardMaterial({color:'#d9792b',emissive:'#b85410',emissiveIntensity:.55,roughness:.12});mesh(g,TOR,m,w,w,h*2.3,0,h*.54).rotation.x=Math.PI/2;cyl(g,mat('Natural wood'),w*.68,h*.14,w*.68,0,h*.07);};
+Object.assign(C.find(c=>c.name=='Donut lamp'),{fn:donutLamp,s:[.3,.13,.3]});
+add('Desk Accessories','Monitor shelf',[.8,.11,.24],'surface',riser,'Light oak','Matte black metal',{top:1});
+add('Wall Decorations','Backlit rectangle mirror',[.6,1.3,.04],'wall',litMirror,'Chrome',undefined,{light:'#fff0d2',power:1.2});
+add('Windows','Curtains',[1.8,2.4,.12],'wall',curtain,'Fabric','Matte black metal',{y:.05});
+add('Lighting','Arc floor lamp',[1.1,1.8,.35],'floor',arcLamp,'Matte black metal','Brushed aluminium',{light:'#ffc580',power:3});
 const def=n=>C.find(c=>c.name==n);
 
 const make=(name,o={})=>{const d=def(name);return{id:Math.random().toString(36).slice(2),t:name,x:0,z:0,y:d.mount=='wall'?d.x.y??1.2:0,r:0,wall:0,u:0,w:d.s[0],h:d.s[1],d:d.s[2],a:d.a,b:d.b,ca:'',cb:'',...d.x,...o};};
@@ -142,7 +153,7 @@ function extras(g,it){if(!hasScreen(it.t))return;const list=[];g.traverse(o=>{if
  if(it.bar){box(p,mat('Matte black metal'),w*.8,.025,.04,x,y+h/2+.025,z+.01);box(p,glow('#fff1d0'),w*.76,.006,.02,x,y+h/2+.01,z+.02);}
  if(it.back){for(const k of[-1,1]){box(p,glow(c),w*.8,.015,.01,x,y+k*h*.38,z-.05);box(p,glow(c),.015,h*.75,.01,x+k*w*.4,y,z-.05);}const l=new THREE.PointLight(c,0,3,1.5);l.position.set(x,y,z-.14);l.userData.power=.8;p.add(l);}}}
 
-function windowModel(g,it){if(def(it.t).x.door)return def(it.t).x.door(g,it);const f=it.frame,fm=mat(it.a,it.ca),{w,h}=it;for(const y of[f/2,h-f/2])box(g,fm,w,f,.12,0,y,-.05);for(let i=0;i<=it.panes;i++)box(g,fm,f,h,.12,-w/2+f/2+i*(w-f)/it.panes,h/2,-.05);
+function windowModel(g,it){if(def(it.t).x.door){def(it.t).x.door(g,it);if(it.mirror){const s=def(it.t).name=='Sliding door',w=s?(it.w-.08)/2:it.w-.12;box(g,mat('Chrome'),w*.75,it.h*.78,.006,s?w/2:0,it.h*.52,s?.003:-.027);}return;}const f=it.frame,fm=mat(it.a,it.ca),{w,h}=it;for(const y of[f/2,h-f/2])box(g,fm,w,f,.12,0,y,-.05);for(let i=0;i<=it.panes;i++)box(g,fm,f,h,.12,-w/2+f/2+i*(w-f)/it.panes,h/2,-.05);
  box(g,mat('Glass','',it.glass),w,h,.01,0,h/2,-.05);
  if(it.blinds)for(let y=h-.06;y>h*(1-it.blinds);y-=.08)box(g,mat('White wood'),w-.06,.05,.02,0,y,.02);
  if(it.curtains){const m=mat(it.b,it.cb);box(g,fm,w+.4,.025,.025,0,h+.03,.09);for(const s of[-1,1])for(let i=0;i<5;i++)cyl(g,m,.09,h,.07,s*(w/2+.13-i*.065),h/2,.08);}}
@@ -160,10 +171,11 @@ function rebuild(){root.traverse(o=>{if(o.isLine||o.userData.own)o.geometry.disp
   parts.forEach(q=>{q.userData.wall=i;q.userData.m=q.material;});walls.push({g,n:[-s0.nx,-s0.nz],c:[s0.x,s0.z],parts,items:[]});}
  for(const it of S.items)fit(it);
  const done=new Set();S.items.forEach(i=>place(i,done));
- for(const it of S.items){const d=def(it.t),g=new THREE.Group();g.userData.id=it.id;
+ for(const it of S.items){const d=def(it.t),g=new THREE.Group();g.userData.id=it.id;g.userData.off=it.off;
   if(d.mount=='window')windowModel(g,it);else d.fn(g,it.w,it.h,it.d,mat(it.a,it.ca),mat(it.b,it.cb),it);extras(g,it);
   if(d.mount=='wall'||d.mount=='window'){g.position.set(it.u,it.y,d.mount=='wall'?it.d/2:0);g.rotation.z=d.mount=='wall'?it.r*Math.PI/180:0;walls[it.wall].g.add(g);walls[it.wall].items.push(g);}else{g.position.set(it.x,it.y+(d.x.rug?.002:0),it.z);g.rotation.y=it.r*Math.PI/180;root.add(g);}
-  if(d.x.light){const p=new THREE.PointLight(it.light,0,7,1.6);p.position.set(0,d.mount=='ceiling'?-.15:it.h*.8,d.mount=='wall'?.2:0);p.userData.power=it.power;g.add(p);}
+  if(d.x.light){const p=new THREE.PointLight(it.light,0,7,1.6);p.position.set(0,d.mount=='ceiling'?-.15:it.h*.8,d.mount=='wall'?.2:0);p.userData.power=it.power;if(g.userData.lamp)p.position.set(...g.userData.lamp);g.add(p);
+   if(it.off||S.lightsOff)g.traverse(o=>{if(o.isMesh&&(o.material.isMeshBasicMaterial||o.material.emissive?.getHex()))o.material=mat('White wood','#b9a58c');});}
   objs.set(it.id,g);}
  if(S.grid){const s=Math.ceil(Math.max(W,L));const gr=new THREE.GridHelper(s,s*4,'#777','#999');gr.position.y=.008;root.add(gr);}
  const o=objs.get(sel);if(o){scene.updateMatrixWorld();const h=new THREE.BoxHelper(o,'#e08a2e');root.add(h);}
@@ -175,7 +187,7 @@ function light(){const t=S.time,day=clamp((20-t)/3,0,1)*clamp((t-5)/2,0,1),warm=
  const area=S.items.filter(glass).reduce((s,i)=>s+i.w*i.h,0);
  hemi.intensity=.25+day*(.6+Math.min(area,10)*.09);hemi.color.set('#eef3ff').lerp(new THREE.Color('#ffc18a'),warm);
  scene.background=new THREE.Color('#1b2233').lerp(new THREE.Color(warm>.5?'#e3b58f':'#d9d5ce'),day);
- root.traverse(o=>{if(o.isPointLight)o.intensity=o.userData.power*(1-day*.85);});
+ root.traverse(o=>{if(o.isPointLight)o.intensity=(S.lightsOff?0:1)*(o.parent.userData.off?0:1)*o.userData.power*(1-day*.85);});
  R.shadowMap.needsUpdate=true;draw();}
 
 const snap=()=>JSON.stringify(S);
@@ -210,7 +222,9 @@ function panel(){const P=$('#right'),it=cur(),o=it||S,d=it&&def(it.t);P.innerHTM
   if(it.t!='Laptop'){btn(it.bar?'Remove light bar':'Add light bar',()=>change(()=>it.bar=!it.bar));btn(it.back?'Remove backlight':'Add backlight',()=>change(()=>it.back=!it.back));if(it.back)field('Backlight colour','glow','color');}
   if(/Television/.test(it.t))btn(onWall?'Put on a stand':'Mount on wall',()=>change(()=>{Object.assign(it,onWall?{t:'Television',d:.22,y:99}:{t:'Wall television',d:.04,y:1.1,wall:0,u:0,on:null});}));}
  if(d.x.door){field('Width','w','number');field('Height','h','number');field('Door finish','a','select',Object.keys(MATS));field('Door colour','ca','color');}
- if(d.x.door){btn('Delete',remove);return;}
+ if(d.x.door){btn(it.mirror?'Remove mirror':'Add mirror',()=>change(()=>it.mirror=!it.mirror));btn('Delete',remove);return;}
+ if(d.x.light)btn(it.off?'Turn light on':'Turn light off',()=>change(()=>it.off=!it.off));
+ if(it.t=='Curtains')for(const[t,v]of[['Open more',.25],['Close more',-.25]])btn(t,()=>change(()=>it.open=clamp((it.open??.5)+v,0,1)));
  if(d.mount!='window'&&d.mount!='arm')field('Rotation (°)','r','number');
  field(d.mount=='arm'?'Screen width':'Width','w','number',[.03,9]);field(d.mount=='arm'?'Screen height':'Height','h','number',[.004,3.9]);if(d.mount!='window'&&d.mount!='arm')field('Depth','d','number',[.005,3]);
  field(d.mount=='window'?'Frame material':'Main material','a','select',M);field('Main colour','ca','color');
@@ -243,7 +257,7 @@ addEventListener('pointermove',e=>{if(!drag||(!drag.moved&&Math.hypot(e.clientX-
   if(m=='arm'){const k=S.items.find(i=>i.id==it.desk);if(k)it.along=local(k,x,z)[0];}
   else{const ox=it.x,oz=it.z,riders=S.items.filter(i=>i!=it&&def(i.t).mount=='surface'&&rests(i,it));it.x=x;it.z=z;fit(it);riders.forEach(i=>{i.x+=it.x-ox;i.z+=it.z-oz;});}}
  rebuild();});
-addEventListener('pointerup',()=>{if(drag?.moved){past.push(drag.before);future=[];dirty=true;panel();}drag=null;ctl.enabled=true;});
+addEventListener('pointerup',()=>{if(drag?.moved){past.push(drag.before);future=[];dirty=true;panel();}drag=null;ctl.enabled=!walking;});
 
 const home=()=>{cam.position.set(S.W*.55,S.H*2,S.L*1.35);ctl.target.set(0,.8,0);ctl.update();draw();};
 $('#cam').onclick=home;$('#undo').onclick=()=>hist(past,future);$('#redo').onclick=()=>hist(future,past);
@@ -265,6 +279,7 @@ addEventListener('keydown',e=>{if(walking||e.target.matches('input,select')||$('
  else if(cur()&&!locked(cur())&&(k=='delete'||k=='backspace'))remove();else if(cur()&&!locked(cur())&&k=='r')change(()=>cur().r=(cur().r+15)%360);});
 addEventListener('beforeunload',e=>{if(dirty)e.preventDefault();});
 if(innerWidth<700)$('#right').classList.add('off');
+const lightsBtn=()=>{const b=Object.assign(document.createElement('button'),{textContent:'Lights on/off',onclick:()=>change(()=>S.lightsOff=!S.lightsOff)});$('header').append(b);};lightsBtn();
 // Drag handles
 const hands={};let walking=false;
 function handle(key,text,title,start){const b=hands[key]=Object.assign(document.createElement('button'),{textContent:text,title,className:'grip'});view.append(b);
@@ -289,19 +304,21 @@ function hud(){const it=cur(),o=it&&objs.get(sel),m=it&&def(it.t).mount;for(cons
 // Lock all and walk mode
 const tool=(t,f)=>{const b=Object.assign(document.createElement('button'),{textContent:t,onclick:f});$('header').append(b);return b;};
 const lockBtn=tool('Lock all',()=>{change(()=>S.lock=!S.lock);});
-const keysDown=new Set();let yaw=0,pitch=0,last=0,loop=0,wasCeil;
-const look=()=>{cam.rotation.set(pitch,yaw,0,'YXZ');R.render(scene,cam);};
-const free=(x,z)=>[[-.2,0],[.2,0],[0,-.2],[0,.2]].every(([a,b])=>inside(x+a,z+b));
-function step(t){const dt=clamp((t-last)/1000,0,.05);last=t;const k=c=>keysDown.has(c)?1:0;
- yaw+=(k('ArrowLeft')+k('KeyQ')-k('ArrowRight')-k('KeyE'))*1.6*dt;pitch=clamp(pitch+(k('ArrowUp')-k('ArrowDown'))*dt,-1.2,1.2);
- const f=k('KeyW')-k('KeyS'),g=k('KeyD')-k('KeyA'),v=1.3*dt/(Math.hypot(f,g)||1),x=cam.position.x+(-Math.sin(yaw)*f+Math.cos(yaw)*g)*v,z=cam.position.z+(-Math.cos(yaw)*f-Math.sin(yaw)*g)*v;
- if(free(x,cam.position.z))cam.position.x=x;if(free(cam.position.x,z))cam.position.z=z;look();loop=walking&&keysDown.size?requestAnimationFrame(step):0;}
-const walkBtn=tool('Walk mode',()=>{walking=!walking;walkBtn.textContent=walking?'Exit walk mode (Esc)':'Walk mode';walkBtn.blur();document.activeElement?.blur();keysDown.clear();ctl.enabled=!walking;
+const keysDown=new Set();let yaw=0,pitch=0,last=0,loop=0,acc=0,P,prev,wasCeil;
+const free=(x,z)=>[[-.2,-.2],[.2,-.2],[-.2,.2],[.2,.2]].every(([a,b])=>inside(x+a,z+b));
+const look=()=>{const a=acc/TICK,m=k=>prev[k]+(P[k]-prev[k])*a;cam.position.set(m('x'),EYE+m('y'),m('z'));cam.rotation.set(pitch,yaw,0,'YXZ');R.render(scene,cam);};
+function step(t){if(!walking){loop=0;return;}const dt=clamp((t-last)/1000,0,.1);last=t;acc+=dt;const k=c=>keysDown.has(c);
+ yaw+=(k('ArrowLeft')-k('ArrowRight'))*1.8*dt;pitch=clamp(pitch+(k('ArrowUp')-k('ArrowDown'))*1.4*dt,-1.55,1.55);
+ while(acc>=TICK){acc-=TICK;prev={...P};tick(P,{f:k('KeyW'),b:k('KeyS'),l:k('KeyA'),r:k('KeyD'),jump:k('Space'),sneak:k('ShiftLeft'),sprint:k('KeyR')},yaw,free,S.H);}
+ look();loop=keysDown.size||!P.ground||Math.hypot(P.vx,P.vz)>.002?requestAnimationFrame(step):0;}
+const walkBtn=tool('Walk mode',()=>{walking=!walking;walkBtn.textContent=walking?'Exit walk mode':'Walk mode';walkBtn.blur();keysDown.clear();ctl.enabled=!walking;
  for(const e of document.querySelectorAll('aside,header>*'))if(e!=walkBtn)e.style.display=walking?'none':'';
- if(walking){sel=null;shaping=false;wasCeil=S.ceil;S.ceil=true;yaw=pitch=0;const[x,z]=spot();cam.position.set(x,1.6,z);rebuild();hud();look();}else{S.ceil=wasCeil;refresh();home();}});
-addEventListener('keydown',e=>{if(!walking)return;if(e.code=='Escape')return walkBtn.click();if(/^(Key[WASDQE]|Arrow)/.test(e.code)){e.preventDefault();keysDown.add(e.code);if(!loop){last=performance.now();loop=requestAnimationFrame(step);}}});
+ if(walking){sel=null;shaping=false;wasCeil=S.ceil;S.ceil=true;yaw=pitch=acc=0;P=player(...spot());prev={...P};cam.fov=70;cam.updateProjectionMatrix();rebuild();hud();look();R.domElement.requestPointerLock?.();}
+ else{document.exitPointerLock?.();S.ceil=wasCeil;cam.fov=45;cam.updateProjectionMatrix();refresh();home();}});
+addEventListener('keydown',e=>{if(!walking)return;if(e.code=='Escape')return walkBtn.click();if(/^(Key[WASDR]|Arrow|Space|ShiftLeft)/.test(e.code)){e.preventDefault();keysDown.add(e.code);if(!loop){last=performance.now();acc=0;prev={...P};loop=requestAnimationFrame(step);}}});
 addEventListener('keyup',e=>keysDown.delete(e.code));addEventListener('blur',()=>keysDown.clear());
-R.domElement.addEventListener('pointermove',e=>{if(!walking||!(e.buttons&1))return;yaw-=e.movementX*.0025;pitch=clamp(pitch-e.movementY*.0025,-1.2,1.2);look();});
+R.domElement.addEventListener('click',()=>{if(walking&&!document.pointerLockElement)R.domElement.requestPointerLock?.();});
+addEventListener('mousemove',e=>{if(!walking||!(document.pointerLockElement||e.buttons&1))return;yaw-=e.movementX*.0022;pitch=clamp(pitch-e.movementY*.0022,-1.55,1.55);look();});
 const old=refresh;refresh=()=>{old();lockBtn.textContent=S.lock?'Unlock all':'Lock all';};
 const menu=$('#dash');menu.showModal=()=>document.body.classList.add('home');menu.close=()=>document.body.classList.remove('home');Object.defineProperty(menu,'open',{get:()=>document.body.classList.contains('home')});
 $('#open').textContent='Home';$('#open').onclick=()=>{shaping=false;save();dash();};$('#close').remove();

@@ -9,6 +9,6 @@ GitHub Pages: create a repository, use Add file > Upload files to add these file
 
 Controls: left-drag orbits, right-drag pans, scroll zooms, drag objects to move. R rotates, Delete removes, Ctrl+Z / Ctrl+Y undo and redo, Ctrl+D duplicates, Ctrl+S saves.
 
-New: drag handles, Lock all, Walk mode (WASD moves, arrows or Q/E turn, or drag to look, Esc to exit), screen pictures.
+New: drag handles, Lock all, Walk mode (WASD moves, mouse or arrows look, Space jumps, Shift sneaks, R sprints; press Esc to free the mouse, Esc again to exit), screen pictures.
 
 Limitations: fan blades do not spin; furniture can overlap; walk mode needs a keyboard and passes through furniture; designs stay in this browser.
