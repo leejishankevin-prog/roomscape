@@ -1,0 +1,9 @@
+*{box-sizing:border-box}body{margin:0;height:100vh;display:flex;flex-direction:column;background:#25282b;color:#eeeae3;font:13px system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:5px;padding:8px;align-items:center}header b{font-size:17px;margin-right:8px}
+main{flex:1;display:flex;min-height:0}#view{flex:1;min-width:0;background:#d9d5ce;touch-action:none}canvas{display:block}
+aside{width:240px;overflow:auto;padding:10px}aside.off{display:none}
+button,input,select{font:inherit;color:inherit;background:#34383c;border:1px solid #4b5055;border-radius:7px;padding:5px 9px}button{cursor:pointer}button:hover,.on{border-color:#d8c3a0}
+input[type=color]{padding:0;width:48px;height:28px}label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}label input,label select{width:110px}
+summary{cursor:pointer;padding:7px 0}.cards{display:grid;grid-template-columns:1fr 1fr;gap:6px}.cards button{padding:4px;font-size:11px}.cards img{width:100%;background:#e9e5de;border-radius:5px}
+dialog{background:#25282b;color:inherit;border:1px solid #4b5055;border-radius:12px;width:min(460px,92vw)}#list div{display:flex;gap:5px;margin:6px 0}#list span{flex:1}
+@media(max-width:800px){aside{width:170px}.cards{grid-template-columns:1fr}}
