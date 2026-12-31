@@ -111,6 +111,16 @@ add('Desk Accessories','Monitor shelf',[.8,.11,.24],'surface',riser,'Light oak',
 add('Wall Decorations','Backlit rectangle mirror',[.6,1.3,.04],'wall',litMirror,'Chrome',undefined,{light:'#fff0d2',power:1.2});
 add('Windows','Curtains',[1.8,2.4,.12],'wall',curtain,'Fabric','Matte black metal',{y:.05});
 add('Lighting','Arc floor lamp',[1.1,1.8,.35],'floor',arcLamp,'Matte black metal','Brushed aluminium',{light:'#ffc580',power:3});
+const rack=(g,w,h,d,a,b)=>{for(const x of[-1,1]){box(g,a,.03,h,.03,x*w/2,h/2);box(g,a,.04,.04,d,x*w/2,.02);}box(g,a,w,.03,.03,0,h-.015);box(g,a,w,.025,.025,0,.15);
+ ['#e8e5df','#3d6fb5','#222426','#c0453e','#8d8a86','#4f8a3c','#d8c3a0'].forEach((c,i)=>{const x=-w/2+(i+1)*w/8,m=mat('Fabric',c),len=h*(.42+(i%3)*.06),y=h-.15;
+ box(g,a,.006,.1,.006,x,h-.07);box(g,a,.012,.012,d*.75,x,y);box(g,m,.055,len,d*.65,x,y-len/2);for(const z of[-1,1])box(g,m,.045,len*.55,.06,x,y-len*.3,z*d*.37).rotation.x=-z*.18;});};
+const beanBag=(g,w,h,d,a)=>{ball(g,a,w,h*.75,d,0,h*.34);ball(g,a,w*.75,h*.7,d*.55,0,h*.6,-d*.2);};
+const roundRug=(g,w,h,d,a)=>{cyl(g,a,w,h,d,0,h/2);};
+const showLight=(g,w,h,d,a)=>{box(g,a,w*.6,h,.02,0,h/2,-d/2+.01);box(g,a,.02,.02,d*.7,0,h*.8,-d*.15);box(g,a,w,.035,.05,0,h*.8,d*.3);box(g,glow('#fff0d2'),w*.92,.006,.035,0,h*.8-.021,d*.3);g.userData.lamp=[0,h*.75,d*.3];g.userData.spot=true;};
+add('Furniture','Clothes rack',[1.1,1.6,.45],'floor',rack,'Matte black metal');
+add('Furniture','Bean bag',[.85,.75,.85],'floor',beanBag,'Fabric');
+add('Decorations','Circular rug',[1.6,.012,1.6],'floor',roundRug,'Fabric',undefined,{rug:1});
+add('Lighting','Wall show light',[.4,.12,.22],'wall',showLight,'Matte black metal',undefined,{light:'#ffd9a8',power:4,y:1.9});
 const def=n=>C.find(c=>c.name==n);
 
 const make=(name,o={})=>{const d=def(name);return{id:Math.random().toString(36).slice(2),t:name,x:0,z:0,y:d.mount=='wall'?d.x.y??1.2:0,r:0,wall:0,u:0,w:d.s[0],h:d.s[1],d:d.s[2],a:d.a,b:d.b,ca:'',cb:'',...d.x,...o};};
@@ -174,7 +184,7 @@ function rebuild(){root.traverse(o=>{if(o.isLine||o.userData.own)o.geometry.disp
  for(const it of S.items){const d=def(it.t),g=new THREE.Group();g.userData.id=it.id;g.userData.off=it.off;
   if(d.mount=='window')windowModel(g,it);else d.fn(g,it.w,it.h,it.d,mat(it.a,it.ca),mat(it.b,it.cb),it);extras(g,it);
   if(d.mount=='wall'||d.mount=='window'){g.position.set(it.u,it.y,d.mount=='wall'?it.d/2:0);g.rotation.z=d.mount=='wall'?it.r*Math.PI/180:0;walls[it.wall].g.add(g);walls[it.wall].items.push(g);}else{g.position.set(it.x,it.y+(d.x.rug?.002:0),it.z);g.rotation.y=it.r*Math.PI/180;root.add(g);}
-  if(d.x.light){const p=new THREE.PointLight(it.light,0,7,1.6);p.position.set(0,d.mount=='ceiling'?-.15:it.h*.8,d.mount=='wall'?.2:0);p.userData.power=it.power;if(g.userData.lamp)p.position.set(...g.userData.lamp);g.add(p);
+  if(d.x.light){const p=g.userData.spot?new THREE.SpotLight(it.light,0,5,.65,.6,1.2):new THREE.PointLight(it.light,0,7,1.6);p.position.set(0,d.mount=='ceiling'?-.15:it.h*.8,d.mount=='wall'?.2:0);p.userData.power=it.power;if(g.userData.lamp)p.position.set(...g.userData.lamp);g.add(p);if(p.isSpotLight){p.target.position.set(0,p.position.y-2,p.position.z+.1);g.add(p.target);}
    if(it.off||S.lightsOff)g.traverse(o=>{if(o.isMesh&&(o.material.isMeshBasicMaterial||o.material.emissive?.getHex()))o.material=mat('White wood','#b9a58c');});}
   objs.set(it.id,g);}
  if(S.grid){const s=Math.ceil(Math.max(W,L));const gr=new THREE.GridHelper(s,s*4,'#777','#999');gr.position.y=.008;root.add(gr);}
@@ -187,7 +197,7 @@ function light(){const t=S.time,day=clamp((20-t)/3,0,1)*clamp((t-5)/2,0,1),warm=
  const area=S.items.filter(glass).reduce((s,i)=>s+i.w*i.h,0);
  hemi.intensity=.25+day*(.6+Math.min(area,10)*.09);hemi.color.set('#eef3ff').lerp(new THREE.Color('#ffc18a'),warm);
  scene.background=new THREE.Color('#1b2233').lerp(new THREE.Color(warm>.5?'#e3b58f':'#d9d5ce'),day);
- root.traverse(o=>{if(o.isPointLight)o.intensity=(S.lightsOff?0:1)*(o.parent.userData.off?0:1)*o.userData.power*(1-day*.85);});
+ root.traverse(o=>{if(o.userData.power!=null)o.intensity=(S.lightsOff?0:1)*(o.parent.userData.off?0:1)*o.userData.power*(1-day*.85);});
  R.shadowMap.needsUpdate=true;draw();}
 
 const snap=()=>JSON.stringify(S);
